@@ -35,6 +35,20 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+
+        if (! $user->status_aktif) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            $pesan = 'Akun ini sedang dinonaktifkan. Hubungi Admin untuk mengaktifkannya kembali.';
+
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', $pesan)
+                ->withErrors(['email' => $pesan]);
+        }
+
         $roleAkun = strtolower($user->role->nama_role ?? '');
         $tabDipilih = strtolower($request->input('login_role', ''));
 
