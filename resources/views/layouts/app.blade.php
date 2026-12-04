@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
+    <script>try{if(localStorage.getItem('mycamp.sidebar')==='collapsed')document.documentElement.dataset.sidebar='collapsed';}catch(e){}</script>
     <style>
         html { font-family: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
         ::selection { background: #efe8da; color: #362611; }
@@ -51,6 +52,10 @@
             #mobile-nav:popover-open { opacity: 0; translate: -100% 0; }
             [popover]:popover-open::backdrop { opacity: 0; }
         }
+        #app-sidebar { transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease; }
+        html[data-sidebar="collapsed"] #app-sidebar { width: 0; border-right-width: 0; opacity: 0; overflow: hidden; visibility: hidden; }
+        html[data-sidebar="collapsed"] #sidebar-toggle { background-color: #efe8da; color: #4a3519; }
+        html[data-sidebar="collapsed"] #sidebar-toggle .sidebar-pane { opacity: 0.25; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
         }
@@ -83,8 +88,8 @@
 
 <div class="flex min-h-dvh">
     @auth
-    <aside class="hidden lg:flex lg:w-60 lg:flex-col lg:justify-between bg-[#fbf8f3] border-r border-[#e4dccd] sticky top-0 h-dvh shrink-0" style="view-transition-name: app-sidebar;">
-        <div>
+    <aside id="app-sidebar" class="hidden md:flex md:w-56 lg:w-60 md:flex-col md:justify-between bg-[#fbf8f3] border-r border-[#e4dccd] sticky top-0 h-dvh shrink-0 overflow-x-hidden" style="view-transition-name: app-sidebar;">
+        <div class="w-56 lg:w-60">
             <a href="{{ route('penyewa.index') }}" class="group flex items-center justify-center px-5 h-14 border-b border-[#e4dccd]" aria-label="MyCamp Beranda">
                 <img src="{{ asset('images/logo-mycamp.png') }}" alt="MyCamp" class="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-[0.97]">
             </a>
@@ -126,7 +131,7 @@
             </nav>
         </div>
 
-        <div class="p-3 border-t border-[#e4dccd]">
+        <div class="w-56 lg:w-60 p-3 border-t border-[#e4dccd]">
             <div class="flex items-center gap-2.5 px-2 py-1.5">
                 <div class="w-8 h-8 rounded-lg bg-[#4a3519] text-white text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">{{ $initials }}</div>
                 <div class="min-w-0 flex-1">
@@ -146,18 +151,27 @@
     @endauth
 
     <div class="flex-1 min-w-0 flex flex-col">
-        <header class="sticky top-0 z-30 h-14 bg-[#fffdf9]/90 backdrop-blur-md border-b border-[#e4dccd] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4" style="view-transition-name: app-topbar;">
-            <div class="flex items-center gap-3 min-w-0">
+        <header class="sticky top-0 z-30 h-14 bg-[#fffdf9]/90 backdrop-blur-md border-b border-[#e4dccd] px-4 sm:px-6 flex items-center justify-between gap-4" style="view-transition-name: app-topbar;">
+            <div class="flex items-center gap-2.5 min-w-0">
                 @auth
                 <button type="button" popovertarget="mobile-nav" aria-label="Buka menu"
-                    class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#d4cab8] bg-white text-[#1f1b16] hover:bg-[#faf7f2] active:scale-95 transition-all duration-150 cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                    class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#595147] hover:text-[#1f1b16] hover:bg-[#efe8da]/70 active:scale-95 transition-all duration-150 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 </button>
+                <button type="button" id="sidebar-toggle" aria-controls="app-sidebar" aria-expanded="true" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar"
+                    class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#6e655c] hover:text-[#4a3519] hover:bg-[#efe8da]/70 active:scale-95 transition-all duration-150 cursor-pointer">
+                    <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
+                        <path class="sidebar-pane transition-opacity duration-150" d="M4.5 5.5h4.5v13H4.5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z" fill="currentColor" stroke="none" opacity="0.16"/>
+                        <path stroke-linecap="round" d="M9.25 4.5v15"/>
+                    </svg>
+                </button>
+                <span class="hidden md:block h-4 w-px bg-[#e4dccd]" aria-hidden="true"></span>
                 @endauth
-                <a href="{{ route('penyewa.index') }}" class="lg:hidden flex items-center" aria-label="MyCamp Beranda">
+                <a href="{{ route('penyewa.index') }}" class="md:hidden flex items-center" aria-label="MyCamp Beranda">
                     <img src="{{ asset('images/logo-mycamp.png') }}" alt="MyCamp" class="h-8 w-auto object-contain transition-transform duration-150 active:scale-95">
                 </a>
-                <nav aria-label="Breadcrumb" class="hidden lg:flex items-center gap-2 text-xs text-[#7a7064]">
+                <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-xs text-[#7a7064]">
                     @yield('breadcrumb')
                 </nav>
             </div>
@@ -168,7 +182,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true"></span>
                     <span>{{ now()->locale('id')->translatedFormat('d M Y') }}</span>
                 </span>
-                <span class="lg:hidden text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#efe8da] text-[#4a3519]">
+                <span class="md:hidden text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#efe8da] text-[#4a3519]">
                     {{ $user->role->nama_role ?? 'Petugas' }}
                 </span>
             </div>
@@ -203,7 +217,7 @@
                     @endforeach
                 </nav>
             </div>
-            <div class="p-3 border-t border-[#e4dccd]">
+            <div class="w-56 lg:w-60 p-3 border-t border-[#e4dccd]">
                 <p class="text-xs font-semibold text-[#1f1b16] mb-2 truncate">{{ $displayName }}</p>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -218,6 +232,30 @@
         </main>
     </div>
 </div>
+
+@auth
+<script>
+    (() => {
+        const btn = document.getElementById('sidebar-toggle');
+        if (!btn) return;
+        const root = document.documentElement;
+        const sync = () => {
+            const collapsed = root.dataset.sidebar === 'collapsed';
+            const label = collapsed ? 'Tampilkan sidebar' : 'Sembunyikan sidebar';
+            btn.setAttribute('aria-expanded', String(!collapsed));
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        };
+        sync();
+        btn.addEventListener('click', () => {
+            const next = root.dataset.sidebar === 'collapsed' ? '' : 'collapsed';
+            if (next) root.dataset.sidebar = next; else delete root.dataset.sidebar;
+            try { localStorage.setItem('mycamp.sidebar', next); } catch (e) {}
+            sync();
+        });
+    })();
+</script>
+@endauth
 
 </body>
 </html>
