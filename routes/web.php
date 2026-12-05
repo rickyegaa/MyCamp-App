@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\PenyewaController;
+use App\Http\Controllers\PenyewaanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,6 +24,10 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::resource('penyewa', PenyewaController::class)->except(['show']);
+    Route::get('/penyewaan/{id}/cetak', [PenyewaanController::class, 'cetak'])->name('penyewaan.cetak');
+    Route::resource('penyewaan', PenyewaanController::class)->only(['index', 'store', 'destroy']);
+    Route::get('/pengembalian/{id}/cetak', [PengembalianController::class, 'cetak'])->name('pengembalian.cetak');
+    Route::resource('pengembalian', PengembalianController::class)->only(['index', 'store', 'destroy']);
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
