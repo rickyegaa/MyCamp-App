@@ -5,7 +5,7 @@ use App\Http\Controllers\PeralatanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('peralatan.index');
 });
 
 Route::resource('kategori', KategoriController::class)->except('show');
