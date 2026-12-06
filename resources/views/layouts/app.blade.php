@@ -100,34 +100,32 @@
 
 @php
     $user = auth()->user();
-    // Jika sedang preview di branch fitur/katalog-alat (belum login), tetap tampilkan menu Admin
-    $isAdmin = $user ? (strtolower($user->role->nama_role ?? '') === 'admin') : true;
-    $displayName = $user->nama_lengkap ?? 'Ardillan (Preview)';
+    $isAdmin = strtolower($user->role->nama_role ?? '') === 'admin';
+    $displayName = $user->nama_lengkap ?? 'Petugas';
     $initials = collect(explode(' ', trim($displayName)))->filter()->take(2)
         ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') ?: 'MC';
-    $homeUrl = Route::has('penyewa.index') ? route('penyewa.index') : route('peralatan.index');
 
     $navGroups = [
         'Operasional' => [
             ['label' => 'Data Penyewa', 'route' => 'penyewa.index', 'url' => '/penyewa', 'match' => ['penyewa', 'penyewa/*'], 'always_active' => false, 'icon' => 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'],
-            ['label' => 'Transaksi Sewa', 'route' => 'penyewaan.index', 'url' => '/penyewaan', 'match' => 'penyewaan*', 'always_active' => false, 'icon' => 'M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z'],
-            ['label' => 'Pengembalian', 'route' => 'pengembalian.index', 'url' => '/pengembalian', 'match' => 'pengembalian*', 'always_active' => false, 'icon' => 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3'],
+            ['label' => 'Transaksi Sewa', 'route' => 'penyewaan.index', 'url' => '/penyewaan', 'match' => 'penyewaan*', 'always_active' => true, 'icon' => 'M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z'],
+            ['label' => 'Pengembalian', 'route' => 'pengembalian.index', 'url' => '/pengembalian', 'match' => 'pengembalian*', 'always_active' => true, 'icon' => 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3'],
         ],
     ];
     if ($isAdmin) {
         $navGroups['Admin'] = [
             ['label' => 'Akun Petugas', 'route' => 'akun.index', 'url' => '/akun', 'match' => 'akun*', 'always_active' => false, 'icon' => 'M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z'],
             ['label' => 'Stok Peralatan', 'route' => 'peralatan.index', 'url' => '/peralatan', 'match' => 'peralatan*', 'always_active' => false, 'icon' => 'M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z'],
-            ['label' => 'Kategori Alat', 'route' => 'kategori.index', 'url' => '/kategori', 'match' => 'kategori*', 'always_active' => false, 'icon' => 'M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z'],
             ['label' => 'Laporan', 'route' => 'laporan.index', 'url' => '/laporan', 'match' => 'laporan*', 'always_active' => false, 'icon' => 'M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z'],
         ];
     }
 @endphp
 
 <div class="flex min-h-dvh">
+    @auth
     <aside id="app-sidebar" class="hidden md:flex md:w-56 lg:w-60 md:flex-col md:justify-between bg-[#fbf8f3] border-r border-[#e4dccd] sticky top-0 h-dvh shrink-0 overflow-x-hidden" style="view-transition-name: app-sidebar;">
         <div class="w-56 lg:w-60">
-            <a href="{{ $homeUrl }}" class="group flex items-center justify-center px-5 h-14 border-b border-[#e4dccd]" aria-label="MyCamp Beranda">
+            <a href="{{ route('penyewa.index') }}" class="group flex items-center justify-center px-5 h-14 border-b border-[#e4dccd]" aria-label="MyCamp Beranda">
                 <img src="{{ asset('images/logo-mycamp.png') }}" alt="MyCamp" class="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-[0.97]">
             </a>
 
@@ -174,24 +172,24 @@
                 <div class="w-8 h-8 rounded-lg bg-[#4a3519] text-white text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">{{ $initials }}</div>
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-semibold text-[#1f1b16] truncate mb-0">{{ $displayName }}</p>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#7a7064] mb-0">{{ $user->role->nama_role ?? 'Admin' }}</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#7a7064] mb-0">{{ $user->role->nama_role ?? 'Petugas' }}</p>
                 </div>
-                @if (Route::has('logout'))
-                    <form action="{{ route('logout') }}" method="POST" class="m-0">
-                        @csrf
-                        <button type="submit" title="Keluar" aria-label="Keluar"
-                            class="group w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6e655c] hover:text-red-700 hover:bg-red-50 active:scale-90 transition-all duration-150 cursor-pointer border-0 bg-transparent">
-                            <svg class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
-                        </button>
-                    </form>
-                @endif
+                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit" title="Keluar" aria-label="Keluar"
+                        class="group w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6e655c] hover:text-red-700 hover:bg-red-50 active:scale-90 transition-all duration-150 cursor-pointer border-0 bg-transparent">
+                        <svg class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+                    </button>
+                </form>
             </div>
         </div>
     </aside>
+    @endauth
 
     <div class="flex-1 min-w-0 flex flex-col">
         <header class="sticky top-0 z-30 h-14 bg-[#fffdf9]/90 backdrop-blur-md border-b border-[#e4dccd] px-4 sm:px-6 flex items-center justify-between gap-4" style="view-transition-name: app-topbar;">
             <div class="flex items-center gap-2.5 min-w-0">
+                @auth
                 <button type="button" popovertarget="mobile-nav" aria-label="Buka menu"
                     class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#595147] hover:text-[#1f1b16] hover:bg-[#efe8da]/70 active:scale-95 transition-all duration-150 cursor-pointer border-0 bg-transparent">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -205,7 +203,8 @@
                     </svg>
                 </button>
                 <span class="hidden md:block h-4 w-px bg-[#e4dccd]" aria-hidden="true"></span>
-                <a href="{{ $homeUrl }}" class="md:hidden flex items-center" aria-label="MyCamp Beranda">
+                @endauth
+                <a href="{{ route('penyewa.index') }}" class="md:hidden flex items-center" aria-label="MyCamp Beranda">
                     <img src="{{ asset('images/logo-mycamp.png') }}" alt="MyCamp" class="h-8 w-auto object-contain transition-transform duration-150 active:scale-95">
                 </a>
                 <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-xs text-[#7a7064]">
@@ -219,17 +218,20 @@
                 </nav>
             </div>
 
+            @auth
             <div class="flex items-center gap-2.5 text-xs">
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#faf7f2] border border-[#e4dccd] text-[#595147] font-medium">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true"></span>
                     <span>{{ now()->locale('id')->translatedFormat('d M Y') }}</span>
                 </span>
                 <span class="md:hidden text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#efe8da] text-[#4a3519]">
-                    {{ $user->role->nama_role ?? 'Admin' }}
+                    {{ $user->role->nama_role ?? 'Petugas' }}
                 </span>
             </div>
+            @endauth
         </header>
 
+        @auth
         <div id="mobile-nav" popover="auto" class="m-0 fixed inset-y-0 left-0 w-72 max-w-[85vw] h-dvh max-h-dvh bg-[#fbf8f3] border-r border-[#e4dccd] p-0 shadow-2xl open:flex flex-col justify-between">
             <div>
                 <div class="px-4 h-14 border-b border-[#e4dccd] flex items-center justify-between">
@@ -263,14 +265,13 @@
             </div>
             <div class="w-56 lg:w-60 p-3 border-t border-[#e4dccd]">
                 <p class="text-xs font-semibold text-[#1f1b16] mb-2 truncate">{{ $displayName }}</p>
-                @if (Route::has('logout'))
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full py-2 rounded-lg text-xs font-semibold border border-[#e4dccd] bg-white text-[#595147] hover:text-red-700 cursor-pointer">Keluar</button>
-                    </form>
-                @endif
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full py-2 rounded-lg text-xs font-semibold border border-[#e4dccd] bg-white text-[#595147] hover:text-red-700 cursor-pointer">Keluar</button>
+                </form>
             </div>
         </div>
+        @endauth
 
         <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
             @yield('content')
@@ -324,6 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+@auth
 <script>
     (() => {
         const btn = document.getElementById('sidebar-toggle');
@@ -345,6 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     })();
 </script>
+@endauth
 
 @stack('scripts')
 </body>
