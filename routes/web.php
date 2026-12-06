@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\PenyewaController;
 use App\Http\Controllers\PenyewaanController;
@@ -32,4 +34,9 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('akun', AkunController::class)->except(['show']);
+    Route::get('/dashboard', fn () => redirect()->route('laporan.index'))->name('dashboard');
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
+    Route::put('/laporan/{laporan}', [LaporanController::class, 'update'])->name('laporan.update');
+    Route::delete('/laporan/{laporan}', [LaporanController::class, 'destroy'])->name('laporan.destroy');
 });
