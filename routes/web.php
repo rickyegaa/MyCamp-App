@@ -3,10 +3,12 @@
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\PenyewaController;
 use App\Http\Controllers\PenyewaanController;
+use App\Http\Controllers\PeralatanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,6 +36,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('akun', AkunController::class)->except(['show']);
+    Route::resource('kategori', KategoriController::class)->except(['show']);
+    Route::resource('peralatan', PeralatanController::class)->except(['show']);
     Route::get('/dashboard', fn () => redirect()->route('laporan.index'))->name('dashboard');
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
